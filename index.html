@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wen $XNL | Panda Death Counter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            text-align: center;
+            max-width: 800px;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 3s ease-in-out infinite;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            color: #ccc;
+            margin-bottom: 1rem;
+            opacity: 0.8;
+        }
+        
+        .panda-container {
+            position: relative;
+            margin: 2rem 0;
+            animation: float 4s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+        }
+        
+        .panda {
+            font-size: 8rem;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: inline-block;
+            filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.3));
+            transform-origin: center;
+        }
+        
+        .panda:hover {
+            transform: scale(1.15) rotate(8deg);
+            filter: drop-shadow(0 0 40px rgba(255, 107, 107, 0.8)) drop-shadow(0 0 60px rgba(255, 107, 107, 0.4));
+        }
+        
+        .panda.dying {
+            animation: death 2.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        
+        @keyframes float {
+            0%, 100% { 
+                transform: translateY(0) scale(1);
+                filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.3));
+            }
+            50% { 
+                transform: translateY(-25px) scale(1.02);
+                filter: drop-shadow(0 5px 25px rgba(255, 255, 255, 0.5));
+            }
+        }
+        
+        @keyframes death {
+            0% { 
+                transform: rotate(0deg) scale(1); 
+                opacity: 1; 
+                filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.3));
+            }
+            15% { 
+                transform: rotate(-15deg) scale(1.3); 
+                opacity: 0.9; 
+                filter: drop-shadow(0 0 40px rgba(255, 107, 107, 0.8));
+            }
+            30% { 
+                transform: rotate(45deg) scale(0.7); 
+                opacity: 0.7; 
+                filter: drop-shadow(0 0 60px rgba(255, 0, 0, 1));
+            }
+            50% { 
+                transform: rotate(180deg) scale(1.2); 
+                opacity: 0.5; 
+                filter: drop-shadow(0 0 80px rgba(255, 0, 0, 1));
+            }
+            70% { 
+                transform: rotate(270deg) scale(0.8); 
+                opacity: 0.3; 
+                filter: drop-shadow(0 0 100px rgba(128, 0, 128, 0.8));
+            }
+            85% { 
+                transform: rotate(340deg) scale(1.1); 
+                opacity: 0.6; 
+                filter: drop-shadow(0 0 60px rgba(255, 107, 107, 0.6));
+            }
+            100% { 
+                transform: rotate(360deg) scale(1); 
+                opacity: 1; 
+                filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.3));
+            }
+        }
+        
+        .death-counter {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            padding: 2.5rem;
+            margin: 2rem 0;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        
+        .death-counter:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 50px rgba(0, 0, 0, 0.4);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .counter-title {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            color: #ff6b6b;
+        }
+        
+        .counter-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #4ecdc4;
+            text-shadow: 0 0 20px rgba(78, 205, 196, 0.5);
+            animation: pulse 3s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+            transition: all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        
+        .counter-number.updated {
+            animation: counterUpdate 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        
+        @keyframes pulse {
+            0%, 100% { 
+                transform: scale(1); 
+                text-shadow: 0 0 20px rgba(78, 205, 196, 0.5);
+            }
+            50% { 
+                transform: scale(1.08); 
+                text-shadow: 0 0 30px rgba(78, 205, 196, 0.8), 0 0 40px rgba(78, 205, 196, 0.6);
+            }
+        }
+        
+        @keyframes counterUpdate {
+            0% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.3) rotate(5deg); color: #ff6b6b; }
+            50% { transform: scale(0.9) rotate(-3deg); color: #ffeaa7; }
+            75% { transform: scale(1.1) rotate(2deg); color: #74b9ff; }
+            100% { transform: scale(1) rotate(0deg); color: #4ecdc4; }
+        }
+        
+        .question {
+            font-size: 1.2rem;
+            margin: 1.5rem 0;
+            color: #ff6b6b;
+            text-shadow: 0 0 10px rgba(255, 107, 107, 0.5);
+            animation: glow 2s ease-in-out infinite alternate;
+            max-width: 600px;
+            line-height: 1.4;
+        }
+        
+        @keyframes glow {
+            from { text-shadow: 0 0 10px rgba(255, 107, 107, 0.5); }
+            to { text-shadow: 0 0 20px rgba(255, 107, 107, 0.8), 0 0 30px rgba(255, 107, 107, 0.6); }
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 2rem 0;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #ff6b6b, #4ecdc4, #45b7d1);
+            background-size: 200% 200%;
+            border: none;
+            border-radius: 30px;
+            padding: 1.2rem 3rem;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+            animation: gradientMove 3s ease-in-out infinite;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn:hover::before {
+            left: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
+            background-position: 100% 0;
+        }
+        
+        .btn:active {
+            transform: translateY(-2px) scale(0.98);
+            transition: all 0.1s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        
+        @keyframes gradientMove {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .token-info {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            backdrop-filter: blur(5px);
+        }
+        
+        .token-symbol {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4ecdc4;
+            margin-bottom: 0.5rem;
+        }
+        
+        .token-status {
+            color: #ccc;
+            font-size: 1.1rem;
+        }
+        
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            animation: particle 4s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+        }
+        
+        @keyframes particle {
+            from {
+                transform: translateY(100vh) rotate(0deg) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+                transform: translateY(90vh) rotate(36deg) scale(1);
+            }
+            90% {
+                opacity: 1;
+                transform: translateY(-10vh) rotate(324deg) scale(1);
+            }
+            to {
+                transform: translateY(-100vh) rotate(360deg) scale(0);
+                opacity: 0;
+            }
+        }
+        
+        .global-counter {
+            background: rgba(255, 107, 107, 0.1);
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(255, 107, 107, 0.3);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.2);
+        }
+        
+        .global-title {
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            color: #ff6b6b;
+            opacity: 0.9;
+        }
+        
+        .global-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ff6b6b;
+            text-shadow: 0 0 15px rgba(255, 107, 107, 0.6);
+            animation: pulse 4s ease-in-out infinite;
+        }
+        
+        .message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 107, 107, 0.9);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            z-index: 100;
+            opacity: 0;
+            animation: fadeInOut 2s ease-in-out;
+        }
+        
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    
+    <div class="container">
+        <h1 class="title">WEN $XNL</h1>
+        <p class="subtitle">Every time someone asks "wen $XNL", a panda dies</p>
+        
+        <div class="panda-container">
+            <div class="panda" id="panda" onclick="askWen()">🐼</div>
+        </div>
+        
+        <div class="question">Every time someone asks "wen $XNL", an innocent panda loses its life. Think before you ask.</div>
+        
+        <div class="death-counter">
+            <div class="counter-title">Pandas You've Killed</div>
+            <div class="counter-number" id="counter">0</div>
+        </div>
+        
+        <div class="buttons">
+            <button class="btn" onclick="askWen()">wen $XNL</button>
+        </div>
+        
+        <div class="token-info">
+            <div class="token-symbol">$XNL</div>
+            <div class="token-status" id="tokenStatus">Status: Every "wen" kills a panda...</div>
+        </div>
+        
+        <div class="global-counter">
+            <div class="global-title">Total Pandas Killed by All Players</div>
+            <div class="global-number" id="globalCounter">6,942</div>
+        </div>
+    </div>
+    
+    <script>
+        let deathCount = 0;
+        let globalDeaths = 6942; // Starting above 6900
+        let pandaEmojis = ['🐼', '💀', '👻', '⚰️', '🦴'];
+        let currentPandaIndex = 0;
+        
+        // Load saved count
+        if (localStorage.getItem('pandaDeaths')) {
+            deathCount = parseInt(localStorage.getItem('pandaDeaths'));
+            document.getElementById('counter').textContent = deathCount;
+        }
+        
+        // Load global count or generate random increase
+        if (localStorage.getItem('globalPandaDeaths')) {
+            globalDeaths = parseInt(localStorage.getItem('globalPandaDeaths'));
+        } else {
+            globalDeaths = 6942 + Math.floor(Math.random() * 500);
+        }
+        document.getElementById('globalCounter').textContent = globalDeaths.toLocaleString();
+        
+        function askWen() {
+            const panda = document.getElementById('panda');
+            const counter = document.getElementById('counter');
+            const globalCounter = document.getElementById('globalCounter');
+            const tokenStatus = document.getElementById('tokenStatus');
+            
+            // Add death animation
+            panda.classList.add('dying');
+            
+            // Increment counters
+            deathCount++;
+            globalDeaths++;
+            
+            // Update displays with smooth animation
+            counter.classList.add('updated');
+            counter.textContent = deathCount;
+            globalCounter.textContent = globalDeaths.toLocaleString();
+            
+            // Remove animation class after animation completes
+            setTimeout(() => {
+                counter.classList.remove('updated');
+            }, 800);
+            
+            // Save to localStorage
+            localStorage.setItem('pandaDeaths', deathCount);
+            localStorage.setItem('globalPandaDeaths', globalDeaths);
+            
+            // Change panda emoji
+            currentPandaIndex = (currentPandaIndex + 1) % pandaEmojis.length;
+            
+            setTimeout(() => {
+                panda.textContent = pandaEmojis[currentPandaIndex];
+                panda.classList.remove('dying');
+                // Reset to normal panda after a delay
+                if (currentPandaIndex !== 0) {
+                    setTimeout(() => {
+                        panda.textContent = '🐼';
+                        currentPandaIndex = 0;
+                    }, 1500);
+                }
+            }, 1200);
+            
+            // Update token status
+            const messages = [
+                "Another panda killed by asking 'wen'!",
+                "Stop asking! Pandas are dying!",
+                "Panda #" + globalDeaths.toLocaleString() + " has fallen to 'wen'",
+                "The wen question claims another victim!",
+                "Think before you ask - pandas are suffering!"
+            ];
+            
+            tokenStatus.textContent = messages[Math.floor(Math.random() * messages.length)];
+            
+            // Show message
+            showMessage("WEN KILLS! 💀🐼");
+            
+            // Create particle explosion
+            createParticleExplosion();
+        }
+        
+        function showMessage(text) {
+            const existingMessage = document.querySelector('.message');
+            if (existingMessage) {
+                existingMessage.remove();
+            }
+            
+            const message = document.createElement('div');
+            message.className = 'message';
+            message.textContent = text;
+            document.body.appendChild(message);
+            
+            setTimeout(() => {
+                message.remove();
+            }, 2000);
+        }
+        
+        function createParticleExplosion() {
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    particle.style.left = (Math.random() * 100) + '%';
+                    particle.style.animationDelay = Math.random() * 1 + 's';
+                    particle.style.animationDuration = (Math.random() * 2 + 3) + 's';
+                    
+                    const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#ffeaa7', '#fd79a8', '#fdcb6e'];
+                    particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    particle.style.boxShadow = `0 0 10px ${colors[Math.floor(Math.random() * colors.length)]}`;
+                    
+                    document.getElementById('particles').appendChild(particle);
+                    
+                    setTimeout(() => {
+                        if (particle.parentNode) {
+                            particle.remove();
+                        }
+                    }, 6000);
+                }, i * 30);
+            }
+        }
+        
+        // Auto-create ambient particles
+        setInterval(() => {
+            if (Math.random() < 0.3) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDuration = (Math.random() * 4 + 3) + 's';
+                particle.style.background = 'rgba(255, 255, 255, ' + (Math.random() * 0.5 + 0.2) + ')';
+                
+                document.getElementById('particles').appendChild(particle);
+                
+                setTimeout(() => {
+                    particle.remove();
+                }, 7000);
+            }
+        }, 1000);
+        
+        // Simulate global activity - occasionally increment global counter
+        setInterval(() => {
+            if (Math.random() < 0.1) { // 10% chance every 3 seconds
+                globalDeaths += Math.floor(Math.random() * 3) + 1;
+                document.getElementById('globalCounter').textContent = globalDeaths.toLocaleString();
+                localStorage.setItem('globalPandaDeaths', globalDeaths);
+            }
+        }, 3000);
+    </script>
+</body>
+</html>
